@@ -69,7 +69,9 @@ cd ../.. && docker compose up -d
 |------|------|
 | NameServer | 9876 |
 | Broker | 10909 / 10911 |
-| Dashboard | 18080 |
+| Dashboard | 8082 |
+
+> Dashboard 容器的前端编译时写死了 API 地址 `http://localhost:8082`，因此容器端口 8082 必须直接映射到 host 同一端口（不能改映射），否则浏览器 JS 无法正确请求后端 API。
 
 ### XXL-Job
 | 配置 | 值 |
