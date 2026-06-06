@@ -4,6 +4,7 @@ services:
     container_name: nacos
     ports:
       - "8848:8848"
+      - "9848:9848"
     env_file:
       - .env
     environment:
