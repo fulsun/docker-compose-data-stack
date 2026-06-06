@@ -78,6 +78,12 @@ cd ../.. && docker compose up -d
 | 默认账号 | admin |
 | 默认密码 | 123456 |
 
+数据库连接等参数通过 `projects/xxl-job/.env` 配置。修改后需重启：
+
+```bash
+cd projects/xxl-job && docker compose up -d
+```
+
 ## 初始化说明
 
 ### 首次部署
