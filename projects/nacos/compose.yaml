@@ -4,15 +4,12 @@ services:
     container_name: nacos
     ports:
       - "8848:8848"
+    env_file:
+      - .env
     environment:
-      MODE: standalone
-      SPRING_DATASOURCE_PLATFORM: mysql
-      MYSQL_SERVICE_HOST: mysql
-      MYSQL_SERVICE_DB_NAME: nacos
-      MYSQL_SERVICE_PORT: 3306
-      MYSQL_SERVICE_USER: root
-      MYSQL_SERVICE_PASSWORD: root123
-      NACOS_AUTH_ENABLE: "true"
+      JVM_XMS: ${JVM_XMS}
+      JVM_XMX: ${JVM_XMX}
+      JVM_XMN: ${JVM_XMN}
     volumes:
       - nacos-data:/home/nacos/data
     networks:

@@ -84,6 +84,17 @@ cd ../.. && docker compose up -d
 cd projects/xxl-job && docker compose up -d
 ```
 
+## 镜像下载与加速
+
+- 搜索/下载镜像：https://docker.aityp.com/
+- 镜像加速（registry mirror）：`https://docker.1ms.run`
+
+```bash
+# 配置 Docker 镜像加速
+echo '{"registry-mirrors":["https://docker.1ms.run"]}' | sudo tee /etc/docker/daemon.json
+sudo systemctl restart docker
+```
+
 ## 初始化说明
 
 ### 首次部署
