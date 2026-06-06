@@ -1,0 +1,28 @@
+services:
+  arcane:
+    image: ghcr.io/getarcaneapp/arcane:latest
+    container_name: arcane
+    ports:
+      - '3552:3552'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/app/data
+      - ./projects:/app/data/projects
+    environment:
+      - APP_URL=http://localhost:3552
+      - PUID=1000
+      - PGID=1000
+      - ENCRYPTION_KEY=b77184b036421993017352159630e8c355226233922f81f4fd7a74f5cc3a713e
+      - JWT_SECRET=851eaf1e585eb936950ff7e0944eb38ccd3f7c9119a8aa3f15c48e0de30b057c
+      - PROJECTS_DIRECTORY=/app/data/projects
+    networks:
+      - arcane
+    restart: unless-stopped
+
+volumes:
+  arcane-data:
+
+networks:
+  arcane:
+    name: arcane
+    external: false

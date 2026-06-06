@@ -1,0 +1,56 @@
+services:
+  namesrv:
+    image: apache/rocketmq:5.2.0
+    container_name: rmq-namesrv
+    ports:
+      - "9876:9876"
+    environment:
+      JAVA_OPT_EXT: "-server -Xms256m -Xmx256m"
+    command: sh mqnamesrv
+    volumes:
+      - namesrv-logs:/home/rocketmq/logs
+    networks:
+      - arcane
+    restart: unless-stopped
+
+  broker:
+    image: apache/rocketmq:5.2.0
+    container_name: rmq-broker
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+    environment:
+      JAVA_OPT_EXT: "-server -Xms256m -Xmx256m"
+      NAMESRV_ADDR: namesrv:9876
+    command: sh mqbroker -c /home/rocketmq/conf/broker.conf
+    volumes:
+      - broker-logs:/home/rocketmq/logs
+      - broker-store:/home/rocketmq/store
+      - ./broker.conf:/home/rocketmq/conf/broker.conf
+    networks:
+      - arcane
+    depends_on:
+      - namesrv
+    restart: unless-stopped
+
+  console:
+    image: apache/rocketmq-dashboard:latest
+    container_name: rmq-console
+    ports:
+      - "18080:8080"
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=namesrv:9876 -Dcom.rocketmq.sendMessageWithVIPChannel=false"
+    networks:
+      - arcane
+    depends_on:
+      - namesrv
+    restart: unless-stopped
+
+volumes:
+  namesrv-logs:
+  broker-logs:
+  broker-store:
+
+networks:
+  arcane:
+    external: true
