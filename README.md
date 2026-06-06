@@ -60,16 +60,39 @@ cd ../.. && docker compose up -d
 ### Nacos
 | 配置 | 值 |
 |------|-----|
-| 端口 | 8848 |
+| 端口 | 8848（HTTP）, 9848（gRPC） |
 | 模式 | standalone（MySQL 持久化） |
-| 认证 | 已启用 |
+| 认证 | 已启用（默认账号密码 `nacos`/`nacos`） |
+
+> Nacos v2.x 客户端注册使用 gRPC（9848 端口），Docker 需一并暴露 9848。
 
 ### RocketMQ
 | 组件 | 端口 |
 |------|------|
 | NameServer | 9876 |
-| Broker | 10909 / 10911 |
+| Broker（Remoting） | 10909 / 10911 |
+| Proxy（gRPC） | 8081 |
 | Dashboard | 8082 |
+
+> RocketMQ 5.x Java 客户端（`rocketmq-client-java`）默认通过 gRPC 连接 Proxy 端口 8081，非传统 Remoting 端口。
+
+关键配置点：
+
+1. **`mqbroker` 启动必须加 `--enable-proxy`** — 否则 Broker 不会启动内嵌 Proxy。
+2. **`broker.conf` 开启 `proxyEnable=true`** — 启用 Proxy 能力。
+3. **Proxy TLS** — 客户端默认开启 TLS，需服务端配合：
+   - 生成自签证书挂载到容器 `certs/`
+   - `broker.conf` 配置 `proxyTlsEnable=true`、`tlsConfigServerCertPath`、`tlsConfigServerKeyPath`
+4. **端口 8081** 必须在 compose 中暴露，供宿主机客户端访问。
+
+```bash
+# 生成自签证书
+cd projects/rocketmq
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout certs/server.key -out certs/server.crt \
+  -subj "/CN=rocketmq" \
+  -addext "subjectAltName=DNS:localhost,DNS:rmq-broker,IP:127.0.0.1"
+```
 
 > Dashboard 容器的前端编译时写死了 API 地址 `http://localhost:8082`，因此容器端口 8082 必须直接映射到 host 同一端口（不能改映射），否则浏览器 JS 无法正确请求后端 API。
 
@@ -79,8 +102,11 @@ cd ../.. && docker compose up -d
 | 访问地址 | http://localhost:18081/xxl-job-admin |
 | 默认账号 | admin |
 | 默认密码 | 123456 |
+| accessToken | 通过 `.env` 中 `ACCESS_TOKEN` 配置 |
 
-数据库连接等参数通过 `projects/xxl-job/.env` 配置。修改后需重启：
+> 执行器注册时，客户端和服务端的 `accessToken` 必须一致，否则返回 500 `The access token is wrong.`。
+
+数据库连接、accessToken 等参数通过 `projects/xxl-job/.env` 配置。修改后需重启：
 
 ```bash
 cd projects/xxl-job && docker compose up -d
