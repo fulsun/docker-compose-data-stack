@@ -34,7 +34,6 @@ services:
       - broker-store:/home/rocketmq/store
       - ./broker.conf:/home/rocketmq/conf/broker.conf
       - ./rmq-proxy.json:/home/rocketmq/rocketmq-5.2.0/conf/rmq-proxy.json
-      - ./tls:/home/rocketmq/rocketmq-5.2.0/conf/tls
 
     networks:
       - arcane

@@ -1,6 +1,4 @@
 {
   "rocketMQClusterName": "DefaultCluster",
-  "tlsTestModeEnable": true,
-  "tlsKeyPath": "/home/rocketmq/rocketmq-5.2.0/conf/tls/rocketmq.key",
-  "tlsCertPath": "/home/rocketmq/rocketmq-5.2.0/conf/tls/rocketmq.crt"
+  "tlsTestModeEnable": true
 }
