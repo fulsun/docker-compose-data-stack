@@ -18,7 +18,7 @@ services:
   broker:
     image: apache/rocketmq:${ROCKETMQ_VERSION:-5.2.0}
     container_name: rmq-broker
-    user: "3000:3000"
+    user: rocketmq
     ports:
       - "${BROKER_PORT1:-10909}:10909"
       - "${BROKER_PORT2:-10911}:10911"
