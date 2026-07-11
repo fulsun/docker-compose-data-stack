@@ -18,17 +18,17 @@ services:
   broker:
     image: apache/rocketmq:${ROCKETMQ_VERSION:-5.2.0}
     container_name: rmq-broker
+    user: "3000:3000"
     ports:
       - "${BROKER_PORT1:-10909}:10909"
       - "${BROKER_PORT2:-10911}:10911"
       - "8081:8081"
-    user: root
     env_file:
       - .env
     environment:
       JAVA_OPT_EXT: "${BROKER_JVM} "
       NAMESRV_ADDR: ${BROKER_NAMESRV_ADDR}
-    command: sh -c "chown -R 3000:3000 /home/rocketmq/store /home/rocketmq/logs /home/rocketmq/rocketmq-5.2.0/conf/tls && exec su -s /bin/sh rocketmq -c 'sh mqbroker -c /home/rocketmq/conf/broker.conf --enable-proxy'"
+    command: sh mqbroker -c /home/rocketmq/conf/broker.conf --enable-proxy
     volumes:
       - broker-logs:/home/rocketmq/logs
       - broker-store:/home/rocketmq/store
