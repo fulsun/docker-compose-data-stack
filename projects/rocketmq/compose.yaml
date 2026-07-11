@@ -26,14 +26,16 @@ services:
     env_file:
       - .env
     environment:
-      JAVA_OPT_EXT: ${BROKER_JVM}
+      JAVA_OPT_EXT: "${BROKER_JVM} "
       NAMESRV_ADDR: ${BROKER_NAMESRV_ADDR}
-    command: sh -c "chown -R 3000:3000 /home/rocketmq/store /home/rocketmq/logs && exec su -s /bin/sh rocketmq -c 'sh mqbroker -c /home/rocketmq/conf/broker.conf --enable-proxy'"
+    command: sh -c "chown -R 3000:3000 /home/rocketmq/store /home/rocketmq/logs /home/rocketmq/rocketmq-5.2.0/conf/tls && exec su -s /bin/sh rocketmq -c 'sh mqbroker -c /home/rocketmq/conf/broker.conf --enable-proxy'"
     volumes:
       - broker-logs:/home/rocketmq/logs
       - broker-store:/home/rocketmq/store
       - ./broker.conf:/home/rocketmq/conf/broker.conf
-      - ./certs:/home/rocketmq/certs
+      - ./rmq-proxy.json:/home/rocketmq/rocketmq-5.2.0/conf/rmq-proxy.json
+      - ./tls:/home/rocketmq/rocketmq-5.2.0/conf/tls
+
     networks:
       - arcane
     depends_on:

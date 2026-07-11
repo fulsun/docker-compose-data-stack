@@ -1,6 +1,12 @@
 # Arcane Docker Compose 项目
 
 基础设施 Docker Compose 项目，通过 [Arcane](https://getarcane.app) 管理。
+```sh
+# # You can use OpenSSL in your terminal to generate the secrets
+# echo "      - ENCRYPTION_KEY=$(openssl rand -hex 32)"
+# echo "      - JWT_SECRET=$(openssl rand -hex 32)
+# 默认用户名密码： arcane/arcane-admin
+```
 
 ## 项目结构
 

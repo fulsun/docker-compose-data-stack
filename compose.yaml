@@ -5,7 +5,7 @@ services:
     ports:
       - '3552:3552'
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock # 对Docker的访问权限。
       - arcane-data:/app/data
       - ./projects:/app/data/projects
     environment:
@@ -15,6 +15,7 @@ services:
       - ENCRYPTION_KEY=b77184b036421993017352159630e8c355226233922f81f4fd7a74f5cc3a713e
       - JWT_SECRET=851eaf1e585eb936950ff7e0944eb38ccd3f7c9119a8aa3f15c48e0de30b057c
       - PROJECTS_DIRECTORY=/app/data/projects
+      - TZ=UTC
     networks:
       - arcane
     restart: unless-stopped
@@ -25,4 +26,4 @@ volumes:
 networks:
   arcane:
     name: arcane
-    external: false
+    external: true
