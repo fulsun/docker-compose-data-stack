@@ -1,0 +1,23 @@
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    env_file:
+      - .env
+    volumes:
+      - mongodb-data:/data/db
+      - ./init:/docker-entrypoint-initdb.d
+    networks:
+      - arcane
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+
+volumes:
+  mongodb-data:
+
+networks:
+  arcane:
+    external: true
