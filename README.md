@@ -6,6 +6,10 @@
 # echo "      - ENCRYPTION_KEY=$(openssl rand -hex 32)"
 # echo "      - JWT_SECRET=$(openssl rand -hex 32)
 # 默认用户名密码： arcane/arcane-admin
+
+docker create network arcane
+
+sudo usermod -aG docker $USER && getent group docker && newgrp docker
 ```
 
 ## 项目结构
@@ -17,6 +21,8 @@ arcane/
 └── projects/
     ├── mysql/                  # MySQL 8 (3306)
     ├── redis/                  # Redis 7 (6379)
+    ├── mongodb/                # MongoDB 8.0 (27017)
+    ├── datax/                  # DataX-Web 3.0.1 (9527)
     ├── nacos/                  # Nacos 2.3.2 (8848)
     ├── rocketmq/               # RocketMQ 5.2.0 (9876/10909/10911)
     │   └── broker.conf
@@ -35,6 +41,8 @@ cd projects/mysql && docker compose up -d
 
 # 2. 启动其余服务
 cd projects/redis   && docker compose up -d
+cd projects/mongodb && docker compose up -d
+cd projects/datax   && docker compose up -d
 cd projects/nacos   && docker compose up -d
 cd projects/rocketmq && docker compose up -d
 cd projects/xxl-job && docker compose up -d
@@ -62,6 +70,40 @@ cd ../.. && docker compose up -d
 | 配置 | 值 |
 |------|-----|
 | 端口 | 6379 |
+
+### MongoDB
+| 配置 | 值 |
+|------|-----|
+| 端口 | 27017 |
+| root 账号 | admin（`.env` 中 `MONGO_INITDB_ROOT_USERNAME`） |
+| root 密码 | 123456（`.env` 中 `MONGO_INITDB_ROOT_PASSWORD`） |
+| 镜像 | mongo:8.0 |
+
+连接串示例：
+
+```
+mongodb://admin:123456@localhost:27017/?authSource=admin
+```
+
+> `init/` 目录下的 `.js`/`.sh` 脚本仅在数据目录为空时执行一次，可用于预建数据库和用户。
+
+### DataX-Web
+| 配置 | 值 |
+|------|-----|
+| 访问地址 | http://localhost:9527/index.html |
+| 默认账号 | admin |
+| 默认密码 | 123456 |
+| 镜像 | linshellfeng/datax_web:3.0.1（内置 DataX 3.0 + DataX-Web 2.1.2） |
+
+依赖 MySQL 中的 `datax_web_db` 库，连接信息在 `config/bootstrap.properties`。首次部署需先导入表结构：
+
+```bash
+docker exec -i mysql mysql -uroot -p123456 < projects/datax/init-datax_web.sql
+cd projects/datax && docker compose up -d
+```
+
+> 任务 json 存放在 `jobs/` 目录（挂载到容器 `/home/jobs`），命令行手动执行任务：
+> `docker exec datax-web bash -c "cd /home/datax/datax && python bin/datax.py /home/jobs/xxx.json"`
 
 ### Nacos
 | 配置 | 值 |
