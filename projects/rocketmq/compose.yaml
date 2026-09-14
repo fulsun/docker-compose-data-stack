@@ -2,13 +2,16 @@ services:
   namesrv:
     image: apache/rocketmq:5.2.0
     container_name: rmq-namesrv
+    user: root
     ports:
       - "${NAMESRV_PORT:-9876}:9876"
     env_file:
       - .env
     environment:
       JAVA_OPT_EXT: ${NAMESRV_JVM}
-    command: sh mqnamesrv
+    command: >
+      sh -c "chown -R rocketmq:rocketmq /home/rocketmq/logs &&
+      exec su -s /bin/bash -p rocketmq -c '/home/rocketmq/rocketmq-5.2.0/bin/mqnamesrv'"
     volumes:
       - namesrv-logs:/home/rocketmq/logs
     networks:
@@ -18,7 +21,7 @@ services:
   broker:
     image: apache/rocketmq:5.2.0
     container_name: rmq-broker
-    user: rocketmq
+    user: root
     ports:
       - "${BROKER_PORT1:-10909}:10909"
       - "${BROKER_PORT2:-10911}:10911"
@@ -28,7 +31,9 @@ services:
     environment:
       JAVA_OPT_EXT: "${BROKER_JVM} "
       NAMESRV_ADDR: ${BROKER_NAMESRV_ADDR}
-    command: sh mqbroker -c /home/rocketmq/conf/broker.conf --enable-proxy
+    command: >
+      sh -c "chown -R rocketmq:rocketmq /home/rocketmq/logs /home/rocketmq/store &&
+      exec su -s /bin/bash -p rocketmq -c '/home/rocketmq/rocketmq-5.2.0/bin/mqbroker -c /home/rocketmq/conf/broker.conf --enable-proxy'"
     volumes:
       - broker-logs:/home/rocketmq/logs
       - broker-store:/home/rocketmq/store

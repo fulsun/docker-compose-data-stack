@@ -7,6 +7,8 @@
 # echo "      - JWT_SECRET=$(openssl rand -hex 32)
 # 默认用户名密码： arcane/arcane-admin
 
+> **密码安全提示**：各项目 `.env` 默认使用弱密码 `123456`（mysql/mongodb/nacos/xxl-job 等），生产环境请务必先修改 `.env` 中的密码后再启动，并保持各项目引用（如 nacos、xxl-job 指向 MySQL）一致。
+
 docker create network arcane
 
 sudo usermod -aG docker $USER && getent group docker && newgrp docker
@@ -22,7 +24,6 @@ arcane/
     ├── mysql/                  # MySQL 8 (3306)
     ├── redis/                  # Redis 7 (6379)
     ├── mongodb/                # MongoDB 8.0 (27017)
-    ├── datax/                  # DataX-Web 3.0.1 (9527)
     ├── nacos/                  # Nacos 2.3.2 (8848)
     ├── rocketmq/               # RocketMQ 5.2.0 (9876/10909/10911)
     │   └── broker.conf
