@@ -1,6 +1,6 @@
 services:
   namesrv:
-    image: apache/rocketmq:${ROCKETMQ_VERSION:-5.2.0}
+    image: apache/rocketmq:5.2.0
     container_name: rmq-namesrv
     ports:
       - "${NAMESRV_PORT:-9876}:9876"
@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
 
   broker:
-    image: apache/rocketmq:${ROCKETMQ_VERSION:-5.2.0}
+    image: apache/rocketmq:5.2.0
     container_name: rmq-broker
     user: rocketmq
     ports:
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
 
   console:
-    image: ${CONSOLE_IMAGE}
+    image: apacherocketmq/rocketmq-dashboard:2.1.0
     container_name: rmq-console
     ports:
       - "${CONSOLE_PORT:-18082}:8082"
