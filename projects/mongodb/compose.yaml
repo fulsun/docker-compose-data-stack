@@ -8,6 +8,7 @@ services:
       - .env
     volumes:
       - mongodb-data:/data/db
+      - mongodb-configdb:/data/configdb
       - ./init:/docker-entrypoint-initdb.d
     networks:
       - arcane
@@ -17,6 +18,7 @@ services:
 
 volumes:
   mongodb-data:
+  mongodb-configdb:
 
 networks:
   arcane:
