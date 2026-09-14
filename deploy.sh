@@ -27,6 +27,51 @@ declare -A MIRRORS=(
 
 cd "$(dirname "$0")"
 
+# 为缺少 .env 的项目自动生成（.env 已被 .gitignore 排除，不随仓库提交）
+ensure_env() {
+  local dir="$1"
+  [[ -f "${dir}/.env" ]] && return 0
+  if [[ -f "${dir}/.env.example" ]]; then
+    cp "${dir}/.env.example" "${dir}/.env"
+    echo "    已创建 ${dir}/.env（来自 .env.example）"
+    return 0
+  fi
+  case "$dir" in
+    projects/mysql)
+      cat > "${dir}/.env" <<'EOF'
+MYSQL_ROOT_PASSWORD=123456
+MYSQL_ROOT_HOST=%
+TZ=Asia/Shanghai
+EOF
+      ;;
+    projects/mongodb)
+      cat > "${dir}/.env" <<'EOF'
+MONGO_INITDB_ROOT_USERNAME=root
+MONGO_INITDB_ROOT_PASSWORD=123456
+MONGO_INITDB_DATABASE=admin
+TZ=Asia/Shanghai
+EOF
+      ;;
+    projects/clickhouse-server)
+      cat > "${dir}/.env" <<'EOF'
+CLICKHOUSE_CONTAINER_NAME=clickhouse
+CLICKHOUSE_HTTP_PORT=8123
+CLICKHOUSE_DATA_DIR=./clickhouse-data
+CLICKHOUSE_LOGS_DIR=./clickhouse-logs
+CLICKHOUSE_CONFIG=./config/timezone.xml
+CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=false
+CLICKHOUSE_PASSWORD=
+CLICKHOUSE_USER=default
+EOF
+      ;;
+    *)
+      echo "    [警告] ${dir} 缺少 .env 且无默认配置，跳过"
+      return 1
+      ;;
+  esac
+  echo "    已创建 ${dir}/.env（默认配置）"
+}
+
 # 拉取单个镜像：有国内地址则优先，失败回退官方源
 pull_image() {
   local img="$1"
@@ -53,6 +98,13 @@ else
   docker network create "${NETWORK_NAME}"
   echo "    网络 '${NETWORK_NAME}' 创建成功"
 fi
+
+# 初始化各项目缺失的 .env
+for dir in projects/*/; do
+  dir="${dir%/}"
+  [[ -f "${dir}/compose.yaml" ]] || continue
+  ensure_env "${dir}" || true
+done
 
 # ----------------------------------------------------------
 # 2. 解析 compose 并拉取镜像
