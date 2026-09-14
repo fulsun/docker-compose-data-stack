@@ -10,8 +10,8 @@ services:
       # - "${CLICKHOUSE_NATIVE_PORT}:9000"
       # - "${CLICKHOUSE_MYSQL_PORT}:9004"
     volumes:
-      - ${CLICKHOUSE_DATA_DIR}:/var/lib/clickhouse
-      - ${CLICKHOUSE_LOGS_DIR}:/var/log/clickhouse-server
+      - clickhouse-data:/var/lib/clickhouse
+      - clickhouse-logs:/var/log/clickhouse-server
       - ${CLICKHOUSE_CONFIG}:/etc/clickhouse-server/config.d/timezone.xml
     environment:
       - TZ=Asia/Shanghai
@@ -28,3 +28,7 @@ services:
 networks:
   arcane:
     external: true
+
+volumes:
+  clickhouse-data:
+  clickhouse-logs:
