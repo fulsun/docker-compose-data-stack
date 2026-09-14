@@ -11,6 +11,7 @@ services:
       JVM_XMS: ${JVM_XMS}
       JVM_XMX: ${JVM_XMX}
       JVM_XMN: ${JVM_XMN}
+      _JAVA_OPTIONS: "-XX:-UseContainerSupport -Djava.security.egd=file:/dev/./urandom"
     volumes:
       - nacos-data:/home/nacos/data
     networks:
