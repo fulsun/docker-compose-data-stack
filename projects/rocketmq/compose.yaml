@@ -33,6 +33,8 @@ services:
       NAMESRV_ADDR: ${BROKER_NAMESRV_ADDR}
     command: >
       sh -c "chown -R rocketmq:rocketmq /home/rocketmq/logs /home/rocketmq/store &&
+      [ -f /home/rocketmq/conf/broker.conf ] && chown rocketmq:rocketmq /home/rocketmq/conf/broker.conf && chmod 644 /home/rocketmq/conf/broker.conf &&
+      [ -f /home/rocketmq/rocketmq-5.2.0/conf/rmq-proxy.json ] && chown rocketmq:rocketmq /home/rocketmq/rocketmq-5.2.0/conf/rmq-proxy.json && chmod 644 /home/rocketmq/rocketmq-5.2.0/conf/rmq-proxy.json &&
       exec su -s /bin/bash -p rocketmq -c '/home/rocketmq/rocketmq-5.2.0/bin/mqbroker -c /home/rocketmq/conf/broker.conf --enable-proxy'"
     volumes:
       - broker-logs:/home/rocketmq/logs
@@ -49,14 +51,11 @@ services:
   console:
     image: apacherocketmq/rocketmq-dashboard:2.1.0
     container_name: rmq-console
-    ports:
-      - "${CONSOLE_PORT:-18082}:8082"
+    network_mode: host
     env_file:
       - .env
     environment:
       JAVA_OPTS: ${CONSOLE_JAVA_OPTS}
-    networks:
-      - arcane
     depends_on:
       - namesrv
     restart: unless-stopped
