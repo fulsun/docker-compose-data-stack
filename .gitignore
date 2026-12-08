@@ -2,3 +2,4 @@ data/
 .env.global
 **/certs/
 *.bak
+.openidea/

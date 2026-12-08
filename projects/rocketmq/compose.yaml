@@ -49,15 +49,18 @@ services:
     restart: unless-stopped
 
   console:
-    image: apacherocketmq/rocketmq-dashboard:2.1.0
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/apacherocketmq/rocketmq-dashboard:2.0.1
     container_name: rmq-console
-    network_mode: host
+    ports:
+      - "${CONSOLE_PORT:-8082}:8080"
     env_file:
       - .env
     environment:
       JAVA_OPTS: ${CONSOLE_JAVA_OPTS}
     depends_on:
       - namesrv
+    networks:
+      - arcane
     restart: unless-stopped
 
 volumes:

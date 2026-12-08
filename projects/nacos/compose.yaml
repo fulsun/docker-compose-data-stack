@@ -1,6 +1,6 @@
 services:
   nacos:
-    image: nacos/nacos-server:v2.3.2
+    image: gh-proxy.org/docker/nacos/nacos-server:v2.3.2
     container_name: nacos
     ports:
       - "8848:8848"
